@@ -307,9 +307,7 @@ jobs:
           git clone -b master "https://${GIT_USER}:${GIT_PASS}@${GIT_HOST}/${GIT_REPO_BASE}/linkandroid-scrcpy-pro.git" code
       - name: Install dependencies
         run: |
-            brew update
-            brew install meson ninja nasm pkg-config automake autoconf libtool \
-                         openssl@3 libiconv zlib
+            HOMEBREW_NO_AUTO_UPDATE=1 brew install meson ninja nasm pkgconf automake autoconf libtool
       - name: Build (Static)
         working-directory: code
         env:
@@ -355,9 +353,16 @@ jobs:
           git clone -b master "https://${GIT_USER}:${GIT_PASS}@${GIT_HOST}/${GIT_REPO_BASE}/linkandroid-scrcpy-pro.git" code
       - name: Install dependencies
         run: |
-            brew update
-            brew install meson ninja nasm pkg-config automake autoconf libtool \
-                         openssl@3 libiconv zlib
+            # Homebrew no longer provides Intel (x86_64) macOS bottles (Tier 3).
+            # Pin the last homebrew-core snapshot that still has them.
+            core_path="$(brew --repository)/Library/Taps/homebrew/homebrew-core"
+            rm -rf "$core_path"
+            git init --quiet "$core_path"
+            git -C "$core_path" remote add origin https://github.com/Homebrew/homebrew-core
+            git -C "$core_path" fetch --depth 1 origin 9e0071fca71f307d466b49e932a3a418931b1543
+            git -C "$core_path" checkout --quiet FETCH_HEAD
+            HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_FROM_API=1 \
+                brew install meson ninja nasm pkgconf automake autoconf libtool
       - name: Build (Static)
         working-directory: code
         env:
